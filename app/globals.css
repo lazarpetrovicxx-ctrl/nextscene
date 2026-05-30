@@ -1811,3 +1811,232 @@ svg {
   border-color: var(--accent);
   color: #fff;
 }
+
+/* =================================================================
+   RESPONSIVE + HAMBURGER MENI  (DODATAK)
+   =================================================================
+   VAZNO: ovaj blok ZAMENJUJE prethodni "RESPONSIVE / MOBILNI STILOVI"
+   blok koji si lepio ranije. Ako si ga vec dodao u app/globals.css,
+   obrisi onaj stari i stavi OVAJ umesto njega. Ako nisi — samo nalepi
+   ovo na KRAJ fajla app/globals.css. (Sadrzi sve od pre + hamburger.)
+
+   STA RADI:
+   - Na desktopu se NISTA ne menja (hamburger je sakriven).
+   - Na telefonu (<=760px) navigacija se sklanja iza hamburger dugmeta;
+     klik na hamburger otvara padajuci meni. Klasu "is-open" na meni
+     dodaje React (HeaderNav komponenta).
+   - Plus sitno doterivanje razmaka na manjim ekranima.
+
+   Granice prate one koje vec koristis: 900 / 760 / 700 / 560 / 480 px.
+   ================================================================= */
+
+
+/* =====================================================
+   HAMBURGER DUGME — bazni izgled
+   ===================================================== */
+/* display:none => na desktopu se NE vidi. Media query nize ga pali
+   tek na telefonu. Drzimo ovo van media query-ja namerno. */
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.nav-toggle:hover {
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+
+
+/* =====================================================
+   <= 1024px  — TABLET: malo manji razmak sekcija
+   ===================================================== */
+@media (max-width: 1024px) {
+  .pad-section {
+    padding: 64px 0;        /* default 80px je previse vazduha na manjem ekranu */
+  }
+}
+
+
+/* =====================================================
+   <= 760px  — TELEFON: hamburger + prelom headera
+   ===================================================== */
+@media (max-width: 760px) {
+
+  /* Pokazi hamburger dugme */
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  /* HEADER red dozvoljava prelamanje. Redosled (preko "order"):
+       red 1:  logo (levo)  +  hamburger (desno)
+       red 2:  pretraga (cela sirina)
+     Sama navigacija (.site-nav) ispada iz reda (position:absolute) i
+     postaje padajuci panel — vidi nize.                              */
+  .site-header-inner {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;     /* manje bocnog razmaka nego desktop 24px */
+    position: relative;     /* da se padajuci meni kaci za header */
+  }
+
+  .site-logo {
+    order: 1;
+    font-size: 17px;
+  }
+
+  .nav-toggle {
+    order: 2;
+    margin-left: auto;      /* gurni hamburger skroz desno */
+  }
+
+  .header-search {
+    order: 3;
+    flex-basis: 100%;       /* pretraga preko cele sirine svog reda */
+    max-width: none;        /* skini desktop ogranicenje od 480px */
+  }
+
+  /* NAVIGACIJA kao padajuci panel ispod headera.
+     position:absolute znaci da "lebdi" preko sadrzaja i NE gura ga
+     nadole; top:100% je tacno ispod headera.                         */
+  .site-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 8px 16px 16px;
+    background: rgba(10, 10, 12, 0.97);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-elevated);
+
+    /* ZATVORENO stanje: meni je sakriven */
+    display: none;
+  }
+
+  /* OTVORENO stanje: klasu "is-open" dodaje React na klik hamburgera */
+  .site-nav.is-open {
+    display: flex;
+  }
+
+  /* Linkovi u meniju — veca povrsina za tap, poravnati levo */
+  .site-nav-link,
+  .site-nav-button {
+    display: block;
+    width: 100%;
+    padding: 12px 8px;
+    font-size: 15px;
+    border-radius: var(--radius-sm);
+    text-align: left;
+  }
+
+  .site-nav-link:hover,
+  .site-nav-button:hover {
+    background: var(--bg-tertiary);
+  }
+
+  .site-nav form {
+    width: 100%;
+  }
+
+  /* Register CTA u meniju — neka bude centriran preko cele sirine */
+  .site-nav-link--cta {
+    text-align: center;
+  }
+
+  /* Desktop animirana crta ispod linka nema smisla u panelu — gasimo je */
+  .site-nav-link::after {
+    display: none;
+  }
+
+  /* --- HERO (naslovna) --- manji gornji/donji razmak; naslov vec
+     koristi clamp() pa se sam smanjuje, njega ne diramo.             */
+  .hero-cinematic {
+    min-height: 72vh;
+  }
+  .hero-cinematic-content {
+    padding: 92px 20px 56px;   /* default 120 / 24 / 80 */
+  }
+
+  /* --- SEKCIJE i FOOTER --- manje vertikalnog vazduha */
+  .pad-section {
+    padding: 52px 0;
+  }
+  .site-footer {
+    margin-top: 56px;
+    padding: 40px 0 28px;
+  }
+
+  /* --- DETALJ FILMA: backdrop slika --- skaliramo nize na telefonu,
+     ali zadrzavamo isti efekat naslova preko slike.                  */
+  .detail-backdrop {
+    height: 320px;
+    margin-bottom: -140px;
+  }
+}
+
+
+/* =====================================================
+   <= 560px  — UZI TELEFON: filteri, hero kartice, prazno stanje
+   ===================================================== */
+@media (max-width: 560px) {
+
+  .panel {
+    padding: 18px;
+  }
+
+  /* Polje pretrage u filterima je na desktopu sirine 2 kolone
+     (min-width: 280px). Na uskom ekranu bi guralo layout u stranu —
+     vracamo ga na 1 kolonu.                                          */
+  .field--wide {
+    grid-column: auto;
+    min-width: 0;
+  }
+
+  /* "Featured" kartice u herou — preko cele sirine umesto min 220px */
+  .hero-cinematic-action {
+    gap: 16px;
+  }
+  .hero-featured {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .empty-state {
+    padding: 52px 20px;
+  }
+}
+
+
+/* =====================================================
+   <= 480px  — NAJUZI TELEFONI: najsitnije doterivanje
+   ===================================================== */
+@media (max-width: 480px) {
+
+  /* Manji bocni razmak celog sajta (default .container je 0 24px) */
+  .container {
+    padding: 0 16px;
+  }
+
+  /* Auth kartica (login / register) — manje paddinga da ne bude tesno */
+  .auth-card {
+    padding: 28px 22px;
+    margin: 24px auto;
+  }
+
+  .hero-cinematic {
+    min-height: 64vh;
+  }
+}

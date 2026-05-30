@@ -2,15 +2,14 @@
 // HEADER — zna ko je ulogovan + pozdravlja korisnika imenom
 // =================================================================
 //
-// ULOGOVAN:    Home · Movies · Actors · Directors · Hi, [ime] · My Watchlist · Logout
-// NIJE:        Home · Movies · Actors · Directors · Login · Register
-//
-// "Hi, [ime]" je link ka /profile strani. Ime se čita iz naloga
-// (user_metadata) — tamo ga je upisala registracija.
+// Ovo je i dalje SERVER komponenta (async, cita korisnika iz baze).
+// Interaktivni deo (hamburger meni) je izdvojen u Client komponentu
+// HeaderNav, jer Server komponenta ne sme da koristi useState/onClick.
+// Header njoj prosledjuje samo: da li je korisnik ulogovan i ime.
 
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { logout } from "@/lib/actions/auth";
+import { HeaderNav } from "@/components/HeaderNav";
 
 export async function Header() {
   // Proveri ulogovanog korisnika.
@@ -19,7 +18,7 @@ export async function Header() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Ime za pozdrav (ako stari nalog nema ime — pokaži "there").
+  // Ime za pozdrav (ako stari nalog nema ime — HeaderNav pokaze "there").
   const firstName = (user?.user_metadata?.first_name as string) ?? "";
 
   return (
@@ -46,39 +45,9 @@ export async function Header() {
           />
         </form>
 
-        <nav className="site-nav">
-          <Link href="/" className="site-nav-link">Home</Link>
-          <Link href="/movies" className="site-nav-link">Movies</Link>
-          <Link href="/actors" className="site-nav-link">Actors</Link>
-          <Link href="/directors" className="site-nav-link">Directors</Link>
-
-          {user ? (
-            // --- ULOGOVAN: pozdrav + watchlist + logout ---
-            <>
-              <Link href="/profile" className="site-nav-link">
-                Hi, {firstName || "there"}
-              </Link>
-              <Link href="/watchlist" className="site-nav-link">
-                My Watchlist
-              </Link>
-              <form action={logout}>
-                <button type="submit" className="site-nav-button">
-                  Logout
-                </button>
-              </form>
-            </>
-          ) : (
-            // --- NIJE ULOGOVAN: login + register ---
-            <>
-              <Link href="/login" className="site-nav-link">
-                Login
-              </Link>
-              <Link href="/register" className="site-nav-link site-nav-link--cta">
-                Register
-              </Link>
-            </>
-          )}
-        </nav>
+        {/* Hamburger + navigacija (Client komponenta).
+            Prosledjujemo joj samo ono sto joj treba da iscrta meni. */}
+        <HeaderNav isLoggedIn={!!user} firstName={firstName} />
 
       </div>
     </header>
